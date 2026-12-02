@@ -24,10 +24,6 @@ nrow(read.csv("heart.csv"))
 # Number of rows after removing duplicates
 nrow(heart_data)
 
-library(caret)
-library(rpart)
-library(rpart.plot)
-
 names(heart_data)
 
 set.seed(123)
