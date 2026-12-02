@@ -16,11 +16,11 @@ Github Username:
 
 **Student 2**
 
-Full Name:
+Full Name: Jimmy Xie
 
-Student ID: 
+Student ID: 100462681
 
-Github Username:
+Github Username: jimmyx290-bot
 
 
 
