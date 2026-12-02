@@ -74,6 +74,29 @@ heart_model <- train(
 # view resuts
 heart_model
 
+# make predictions using the testing dataset
+predictions <- predict(heart_model, newdata = test_data)
+
+# Create confusion matrix table
+confusion_matrix <- table(
+  Actual = test_data$target,
+  Predicted = predictions
+)
+
+print("--- Test Set Confusion Matrix Table ---")
+print(confusion_matrix)
+
+# Calculate final test accuracy
+correct_counts <- sum(diag(confusion_matrix))
+total_counts <- sum(confusion_matrix)
+
+accuracy <- correct_counts / total_counts
+
+cat(
+  "\nFinal Calculated Test Accuracy Rate:",
+  round(accuracy * 100, 2),
+  "%\n"
+)
 plot(heart_model)
 
 heart_model$bestTune
