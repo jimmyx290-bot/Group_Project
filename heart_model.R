@@ -1,3 +1,8 @@
+#Load required packages
+library(caret)
+library(rpart)
+library(rpart.plot)
+
 # Load the dataset
 heart_data <- read.csv("heart.csv")
 
@@ -60,4 +65,19 @@ control <- trainControl(
 )
 
 # Train decision tree and test 10 cp values
+set.seed(123)
 
+heart_model <- train(
+  target ~ .,
+  data = train_data,
+  method = "rpart",
+  trControl = control,
+  tuneLength = 10
+)
+
+# view resuts
+heart_model
+
+plot(heart_model)
+
+heart_model$bestTune
