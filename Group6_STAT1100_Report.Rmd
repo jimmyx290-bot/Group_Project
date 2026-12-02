@@ -6,11 +6,11 @@ output: html_document
 
 **Student 1**
 
-Full Name:
+Full Name: Ali
 
-Student ID:
+Student ID: 100448154
 
-Github Username:
+Github Username: Alim7227
  
 
 
