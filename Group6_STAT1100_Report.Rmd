@@ -1,0 +1,44 @@
+---
+title: "Group6_STAT1100_Report"
+output: html_document
+---
+
+
+**Student 1**
+
+Full Name:
+
+Student ID:
+
+Github Username:
+ 
+
+
+**Student 2**
+
+Full Name:
+
+Student ID: 
+
+Github Username:
+
+
+
+**Student 3**
+
+Full Name:
+
+Student ID: 
+
+Github Username: 
+
+
+
+**Student 4**
+
+Full Name: Georgina Tse
+
+Student ID: 100456037
+
+Github Username: georginatse
+
