@@ -64,7 +64,7 @@ control <- trainControl(
 set.seed(123)
 
 heart_model <- train(
-  target ~ .,
+  target ~.,
   data = train_data,
   method = "rpart",
   trControl = control,
