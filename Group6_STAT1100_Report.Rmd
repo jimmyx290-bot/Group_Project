@@ -1,44 +1,256 @@
 ---
-title: "Group6_STAT1100_Report"
-output: html_document
+title: "Predictive Modeling with Decision Trees"
+author: "STAT 1100 Group Project"
+output:
+  pdf_document: default
+  html_document: default
 ---
 
+# 1. Introduction
 
-**Student 1**
+The objective of this project is to develop a decision tree model to predict the presence of heart disease using patient health data.
 
-Full Name: Ali
+The project includes data cleaning, stratified sampling, 10-fold cross-validation, model tuning, and performance evaluation.
 
-Student ID: 100448154
+# 2. Data Preparation
 
-Github Username: Alim7227
- 
+```{r setup, message=FALSE, warning=FALSE}
+library(caret)
+library(rpart)
+library(rpart.plot)
+```
+
+```{r data-cleaning}
+# Load the original dataset
+heart_original <- read.csv("heart_original.csv")
+
+# Remove duplicate rows
+heart_data <- unique(heart_original)
+
+# Convert target into a categorical variable
+heart_data$target <- factor(
+  heart_data$target,
+  levels = c(0, 1),
+  labels = c("No_Disease", "Disease")
+)
+
+# Check dataset dimensions
+dim(heart_original)
+dim(heart_data)
+
+# Number of duplicate rows removed
+nrow(heart_original) - nrow(heart_data)
+
+# Class distribution
+table(heart_data$target)
+```
+
+The original dataset contained 1,025 observations and 14 variables. After removing 723 duplicate rows, 302 unique observations remained.
+
+The cleaned dataset contains 138 observations without heart disease and 164 observations with heart disease.
+
+# 3. Stratified Sampling
+
+The cleaned dataset was divided into training (80%) and testing (20%) datasets using stratified sampling. A random seed of 123 was used to ensure reproducibility.
+
+```{r stratified-sampling}
+set.seed(123)
+
+# Create an 80% stratified training index
+train_index <- createDataPartition(
+  heart_data$target,
+  p = 0.80,
+  list = FALSE
+)
+
+# Create training and testing datasets
+train_data <- heart_data[train_index, ]
+test_data <- heart_data[-train_index, ]
+
+# Verify dataset sizes
+nrow(train_data)
+nrow(test_data)
+
+# Compare class distributions
+rbind(
+  Cleaned = table(heart_data$target),
+  Training = table(train_data$target),
+  Testing = table(test_data$target)
+)
+
+# Compare class proportions
+prop.table(table(heart_data$target))
+prop.table(table(train_data$target))
+prop.table(table(test_data$target))
+```
+
+The training dataset contains 243 observations, while the testing dataset contains 59 observations.
+
+Stratified sampling preserves approximately the same class proportions in both datasets, ensuring that both disease categories are adequately represented.
+
+# 4. 10-Fold Cross-Validation
+
+A decision tree model was trained using the training dataset. We used 10-fold cross-validation to evaluate different complexity parameter (CP) values and select the model with the highest cross-validation accuracy.
+
+```{r cross-validation}
+# Prepare 10-fold cross-validation
+control <- trainControl(
+  method = "cv",
+  number = 10
+)
+
+# Ensure reproducibility
+set.seed(123)
+
+# Train the decision tree model
+heart_model <- train(
+  target ~ .,
+  data = train_data,
+  method = "rpart",
+  trControl = control,
+  tuneLength = 10
+)
+
+# Display cross-validation results
+heart_model
+```
+
+The training dataset was divided into 10 folds. During cross-validation, nine folds were used for training and the remaining fold was used for validation. This process was repeated across all 10 folds.
 
 
-**Student 2**
+# 5. Complexity Parameter Optimization
 
-Full Name: Jimmy Xie
+```{r cp-optimization}
+# Display the optimal complexity parameter
+heart_model$bestTune
 
-Student ID: 100462681
+# Display cross-validation results
+heart_model$results
 
-Github Username: jimmyx290-bot
+# Plot accuracy against complexity parameter
+plot(heart_model)
+```
 
+The optimal complexity parameter was 0.05705706, with a cross-validation accuracy of approximately 84.83%.
 
-
-**Student 3**
-
-Full Name: JOHN TENG TURICH 
-
-Student ID: 100452486
-
-Github Username: johntengturich
-
+This value was selected because it produced the highest cross-validation accuracy among the 10 tested CP values. Selecting an appropriate complexity parameter helps control tree complexity and reduce overfitting.
 
 
-**Student 4**
+# 6. Final Decision Tree Visualization
 
-Full Name: Georgina Tse
+```{r decision-tree}
+# Visualize the final decision tree
+rpart.plot(heart_model$finalModel)
+```
 
-Student ID: 100456037
+The final decision tree uses three main predictor variables:
 
-Github Username: georginatse
+- cp: Chest pain type
+- ca: Number of major vessels
+- thal: Thalassemia test result
 
+Chest pain type (cp) is the root splitting variable, indicating that it plays an important role in the model's predictions. The variables ca and thal are used in subsequent splits to further classify observations.
+
+The terminal nodes represent the final predicted categories: Disease or No_Disease.
+
+
+# 7. Confusion Matrix
+
+The final decision tree model was evaluated using the testing dataset, which was not used during model training.
+
+```{r confusion-matrix}
+# Predict heart disease on the testing dataset
+predictions <- predict(
+  heart_model,
+  newdata = test_data
+)
+
+# Create the confusion matrix
+confusion_table <- table(
+  Actual = test_data$target,
+  Predicted = predictions
+)
+
+confusion_table
+```
+
+The confusion matrix compares the actual disease status with the predicted disease status. The model correctly classified 28 observations with heart disease and 15 observations without heart disease. It produced 12 false positives and 4 false negatives.
+
+
+# 8. Performance Evaluation
+
+```{r performance-evaluation}
+# Extract confusion matrix values
+TN <- confusion_table["No_Disease", "No_Disease"]
+FP <- confusion_table["No_Disease", "Disease"]
+FN <- confusion_table["Disease", "No_Disease"]
+TP <- confusion_table["Disease", "Disease"]
+
+# Calculate accuracy
+accuracy <- (TP + TN) / (TP + TN + FP + FN)
+
+# Calculate sensitivity
+sensitivity <- TP / (TP + FN)
+
+# Calculate specificity
+specificity <- TN / (TN + FP)
+
+# Display performance metrics
+accuracy
+sensitivity
+specificity
+```
+
+The model achieved a test accuracy of 72.88%, a sensitivity of 87.50%, and a specificity of 55.56%.
+
+Accuracy represents the overall proportion of correct predictions. Sensitivity measures the proportion of actual disease cases correctly identified by the model. Specificity measures the proportion of actual non-disease cases correctly identified by the model.
+
+
+# 9. Clinical Interpretation and Conclusion
+
+## Clinical Interpretation
+
+The model achieved a sensitivity of 87.50%, correctly identifying 28 out of 32 observations with heart disease. However, four disease cases were missed, which could potentially delay further medical evaluation.
+
+The specificity was 55.56%, meaning that the model correctly identified 15 out of 27 observations without heart disease. The 12 false-positive predictions could lead to unnecessary medical examinations.
+
+The model performed better at identifying disease cases than non-disease cases.
+
+## Model Limitations
+
+The cross-validation accuracy was 84.83%, while the testing accuracy was 72.88%. This difference suggests that the model may not generalize equally well to unseen data.
+
+The relatively small testing dataset and low specificity are important limitations.
+
+## Conclusion
+
+This project demonstrated how decision trees, stratified sampling, and 10-fold cross-validation can be used to predict heart disease.
+
+The optimal complexity parameter was 0.05705706. The final model achieved a testing accuracy of 72.88%.
+
+Although the model showed relatively high sensitivity, its limited specificity and false-negative predictions indicate that further improvement and validation are necessary before considering clinical applications.
+
+The model should not be used as a standalone medical diagnostic tool.
+
+
+# 10. Group Members and GitHub Repository
+
+## Group Information
+
+Course: STAT 1100 - Introduction to Data Science
+
+Section: 001
+
+Group Number: 6
+
+## Group Members
+
+| Full Name | Student ID | GitHub Username |
+|---|---|---|
+| Ali Mahdavi | 100448154 | Alim7227 |
+| Jimmy Xie | 100462681 | jimmyx290-bot |
+| John Teng Turich | 100452486 | johntengturich |
+| Georgina Tse | 100456037 | georginatse |
+
+## GitHub Repository
+[GitHub Repository](https://github.com/jimmyx290-bot/Group_Project)
